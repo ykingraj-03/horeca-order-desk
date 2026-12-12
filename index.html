@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HoReCa order desk</title>
+<meta name="claude:search" content="An order management prototype for a hotel, restaurant and catering supplies distributor. The distributor manages inventory, confirms and dispatches orders, fills back-orders and checks UPI payments; outlets browse the catalogue, place orders or back-orders and track every step. Clean stone-and-black interface with brick red accents, built like a B2B ordering portal and stock control console.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pn:light-dark(#fff,#211e1b);--ink:light-dark(#141210,#ece8e2);--mut:light-dark(#5f5a54,#a9a39b);--ln:light-dark(#d6d1ca,#36312c);--hd:light-dark(#141210,#0c0b0a);--br:light-dark(#c8371e,#f0603f);--brs:light-dark(#f7ddd6,#3b2019);--wa:light-dark(#8a5300,#f1b65c);--wab:light-dark(#f9ebd2,#33270f);--ok:light-dark(#141210,#ece8e2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Schibsted Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--br);outline-offset:2px}
+.scroll{overflow-x:auto}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.2;margin:0 0 12px}
+h3{font-size:17px;line-height:1.25;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 22px}
+.mut{color:var(--mut)}
+.top{background:var(--hd);color:#f4f1ec;z-index:5}
+@media(min-width:760px){.top{position:sticky;top:0}}
+.top .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px max(16px,4vw) 6px}
+.brand{display:flex;gap:10px;align-items:center;margin-right:auto}
+.brand b{display:block;font-size:18px;line-height:1.15}
+.brand span{font-size:13px;color:#b8b1a7}
+.who{font-size:14px;color:#d8d2c9;text-align:right;line-height:1.3}
+.who b{display:block;color:#fff;font-weight:600}
+.gh{background:none;border:1px solid #4d4842;color:#f4f1ec;border-radius:8px;min-height:44px;padding:0 14px;font-size:15px}
+.gh:hover{border-color:#8b847b}
+.tabs{display:flex;gap:2px;max-width:1240px;margin:auto;padding:0 max(16px,4vw)}
+.tabs button{flex:none;background:none;border:0;color:#cfc8bf;font-size:15px;padding:10px 12px;min-height:46px;border-bottom:3px solid transparent}
+.tabs button[aria-current=page]{color:#fff;border-color:var(--br)}
+.n{display:inline-block;background:var(--br);color:#fff;border-radius:999px;font-size:13px;line-height:20px;padding:0 7px;margin-left:6px}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(16px,4vw) 110px}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:18px}
+.b,.b2{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;font-size:15px;border:1px solid var(--br);background:var(--br);color:#fff;white-space:nowrap}
+.b2{background:transparent;color:var(--ink);border-color:var(--ln)}
+.b2:hover{border-color:var(--ink)}.b:hover{filter:brightness(1.08)}
+.sm{min-height:36px;padding:0 12px;font-size:14px}
+.lk{background:none;border:0;padding:6px 0;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--ln)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.bar input[type=search],.bar select{min-height:44px;border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:0 12px;font-size:16px}
+.bar input[type=search]{flex:1 1 220px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.chips button{flex:none;border:1px solid var(--ln);background:var(--pn);border-radius:999px;min-height:40px;padding:0 14px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--ln);margin-bottom:22px}
+.fig{padding:14px 16px 16px 0}
+.fig span{display:block;font-size:14px;color:var(--mut)}
+.fig b{display:block;font-size:clamp(28px,3.6vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.fig small{font-size:13px;color:var(--mut)}
+.fig.hot b{color:var(--br)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0;white-space:nowrap}
+td{border-bottom:1px solid var(--ln);padding:10px 10px 10px 0;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+th.num{text-align:right}
+.st{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap}
+.st-Placed,.st-out,.st-unpaid{background:var(--brs);color:var(--br)}
+.st-Confirmed,.st-Packed,.st-low,.st-verifying,.st-pending{background:var(--wab);color:var(--wa)}
+.st-Dispatched{border:1px solid var(--ink);padding:1px 7px}
+.st-Delivered,.st-paid{background:var(--ink);color:var(--bg)}
+.st-Cancelled,.st-in,.st-credit{background:transparent;color:var(--mut);border:1px solid var(--ln);padding:1px 7px}
+.tag{font-size:13px;color:var(--br);font-weight:600}
+.pipe{display:grid;grid-template-columns:92px minmax(0,1fr) 34px;align-items:center;gap:10px;width:100%;background:none;border:0;padding:7px 0;text-align:left;font-size:15px}
+.pipe i{display:block;height:22px;background:var(--ink);border-radius:3px;min-width:3px}
+.pipe:first-of-type i{background:var(--br)}
+.pipe b{text-align:right}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.feed li:last-child{border:0}
+.feed time{color:var(--mut);font-size:13px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.card .ct{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--mut)}
+.card .pr{font-size:20px;font-weight:700;margin:2px 0}
+.card .pr span{font-size:13px;font-weight:400;color:var(--mut)}
+.card p{margin:0}
+.card .add{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.card .inc{font-size:14px;color:var(--br);font-weight:600}
+.step{display:flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden;flex:none}
+.step button{width:40px;min-height:42px;border:0;background:transparent;font-size:20px}
+.step input{width:52px;border:0;border-inline:1px solid var(--ln);background:transparent;text-align:center;font-size:16px;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{display:none}
+.card .add .b,.card .add .b2{flex:1}
+.cartbar{position:fixed;left:0;right:0;bottom:0;background:var(--hd);color:#fff;z-index:4;padding:12px max(16px,4vw) max(12px,env(safe-area-inset-bottom))}
+.cartbar .in{max-width:1240px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sum{display:grid;gap:6px;max-width:420px;margin-left:auto}
+.sum div{display:flex;justify-content:space-between;gap:12px}
+.sum .tot{font-size:22px;font-weight:700;border-top:2px solid var(--ink);padding-top:8px}
+.split{font-size:14px;color:var(--wa)}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:600;margin-bottom:14px}
+label.f input,label.f select,label.f textarea{min-height:44px;border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:8px 12px;font-size:16px;font-weight:400}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0 14px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin-bottom:16px}
+.chk input{width:20px;height:20px;margin-top:2px;accent-color:var(--br)}
+.opt{display:grid;gap:8px;margin-bottom:16px}
+.opt label{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--ln);border-radius:10px;padding:12px 14px;cursor:pointer}
+.opt label:has(input:checked){border-color:var(--br);box-shadow:inset 0 0 0 1px var(--br)}
+.opt input{accent-color:var(--br);width:18px;height:18px;margin-top:3px}
+.opt small{display:block;color:var(--mut);font-size:14px}
+.oc{display:grid;gap:12px;margin-bottom:14px}
+.oh{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.amt{font-size:20px;font-weight:700}
+.trk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.trk div{font-size:13px;color:var(--mut)}
+.trk div::before{content:"";display:block;height:6px;border-radius:3px;background:var(--ln);margin-bottom:6px}
+.trk .d::before{background:var(--ink)}.trk .c::before{background:var(--br)}
+.trk .c{color:var(--ink);font-weight:600}
+details summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+.tl{list-style:none;margin:8px 0 0;padding:0 0 0 16px;border-left:2px solid var(--ln)}
+.tl li{position:relative;padding:4px 0 10px;font-size:15px}
+.tl li::before{content:"";position:absolute;left:-22px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.tl time{display:block;font-size:13px;color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(10,9,8,.55);z-index:10;display:flex;align-items:flex-start;justify-content:center;padding:6vh 12px 12px;overflow-y:auto}
+.ov[hidden]{display:none}
+.sheet{background:var(--pn);color:var(--ink);border-radius:14px;padding:22px;width:100%;max-width:620px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.sheet h2{font-size:24px}
+#toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:20;font-size:15px;max-width:calc(100% - 32px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+#toast[hidden]{display:none}
+.empty{text-align:center;padding:40px 16px;color:var(--mut)}
+.empty h2{color:var(--ink)}
+.login{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto}
+.lhero{background:var(--hd);color:#f4f1ec;padding:clamp(32px,6vw,72px) max(16px,6vw)}
+.lhero .in,.lbody .in{max-width:1100px;margin:auto}
+.lhero h1{font-size:clamp(34px,5vw,52px);max-width:16ch}
+.lhero p{color:#cfc8bf;max-width:58ch;margin:0;font-size:17px}
+.lbody{padding:clamp(24px,4vw,48px) max(16px,6vw)}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:-64px}
+.lcard{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.12)}
+.lcard ul{margin:0;padding-left:20px;color:var(--mut)}
+.lcard .b{margin-top:auto}
+.lfoot{padding:16px max(16px,6vw) 28px;color:var(--mut);font-size:14px;text-align:center}
+.lfoot .in{max-width:1100px;margin:auto}
+.lock{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.payb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin:14px 0}
+.qr{width:168px;height:168px;background:#fff;border-radius:10px;padding:10px;border:1px solid var(--ln)}
+.qr img,.qr canvas,.qr svg{width:100%!important;height:100%!important;display:block}
+.note{font-size:14px;color:var(--mut);background:var(--bg);border-radius:8px;padding:10px 12px;margin:0 0 14px}
+@media(max-width:520px){.trk div{font-size:0}.trk .c{font-size:13px}.payb{grid-template-columns:1fr;justify-items:center}.who{display:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack tr:last-child{border:0}}
+@media(prefers-reduced-motion:no-preference){.b,.b2,.chips button{transition:filter .15s,border-color .15s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><main><p>Loading order desk…</p></main></div>
+<div id="ov" class="ov" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div id="toast" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const K='horeca-orderdesk-v1', H=36e5, D=864e5;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+const money=n=>inr.format(Math.round(n));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pday=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>s?pday(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+const ft=t=>new Date(t).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);if(m<1)return'just now';if(m<60)return m+' min ago';const h=Math.round(m/60);if(h<24)return h+' h ago';const d=Math.round(h/24);return d+' day'+(d>1?'s':'')+' ago'};
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const STEPS=['Placed','Confirmed','Packed','Dispatched','Delivered'];
+const NEXT={Placed:'Confirm',Confirmed:'Mark packed',Packed:'Dispatch',Dispatched:'Mark delivered'};
+const PAYL={paid:'Paid',verifying:'Checking payment',pending:'Payment due',unpaid:'Payment due',credit:'On credit'};
+
+function seed(){
+  const now=Date.now();
+  const raw=[
+    ['PKG-101','Aluminium foil roll, 72 m','Packaging','roll',420,18,64,20],
+    ['PKG-102','Cling film 300 mm × 1500 m','Packaging','roll',1150,18,9,12],
+    ['PKG-110','Kraft takeaway box 750 ml, pack of 50','Packaging','pack',640,18,0,15],
+    ['PKG-115','Round container 500 ml with lid, pack of 100','Packaging','pack',890,18,42,20],
+    ['DSP-201','Paper napkins 2-ply, pack of 100','Disposables','pack',85,18,320,100],
+    ['DSP-205','Wooden stirrers, pack of 1000','Disposables','pack',260,18,18,25],
+    ['DSP-210','Nitrile gloves, box of 100','Disposables','box',540,12,75,30],
+    ['DSP-214','Paper straws 6 mm, pack of 250','Disposables','pack',310,18,0,20],
+    ['KIT-301','Chafing dish 9 L, stainless steel','Kitchen equipment','piece',3850,18,14,5],
+    ['KIT-305','GN pan 1/1 × 65 mm','Kitchen equipment','piece',1250,18,36,12],
+    ['KIT-310','Chef knife, 10 inch','Kitchen equipment','piece',1490,18,4,6],
+    ['KIT-318','Cutting boards, colour-coded set of 6','Kitchen equipment','set',4200,18,7,3],
+    ['TBL-401','Dinner plate 10.5", porcelain','Tableware','piece',320,12,480,150],
+    ['TBL-405','Highball glass 350 ml, box of 24','Tableware','box',2160,18,22,10],
+    ['TBL-409','Cutlery set 18/10, dozen','Tableware','dozen',1980,18,3,8],
+    ['TBL-412','Coffee cup & saucer, 200 ml','Tableware','piece',240,12,0,60],
+    ['CLN-501','Dishwash liquid, 5 L','Cleaning & hygiene','can',690,18,58,20],
+    ['CLN-505','Floor cleaner concentrate, 5 L','Cleaning & hygiene','can',820,18,31,15],
+    ['CLN-509','Hand sanitiser, 5 L','Cleaning & hygiene','can',1150,18,12,10],
+    ['CLN-512','Garbage bags XL, roll of 30','Cleaning & hygiene','roll',180,18,140,50],
+    ['LIN-601','Chef coat, white cotton','Linen & uniforms','piece',950,5,26,10],
+    ['LIN-605','Kitchen apron, black','Linen & uniforms','piece',380,5,60,20],
+    ['LIN-610','Table napkins, cotton, dozen','Linen & uniforms','dozen',1140,5,8,10]];
+  const products=raw.map(([sku,name,cat,unit,price,gst,stock,reorder],i)=>({id:'p'+(i+1),sku,name,cat,unit,price,gst,stock,reorder,eta:null}));
+  const bs=s=>products.find(p=>p.sku===s);
+  bs('PKG-110').eta=ymd(new Date(now+3*D));
+  const customers=[
+    {id:'c1',name:'Hotel Saffron Grand',type:'Hotel',area:'Andheri East',contact:'Purchase desk'},
+    {id:'c2',name:'Brew Lane Café',type:'Café',area:'Bandra West',contact:'Store manager'},
+    {id:'c3',name:'Spice Route Kitchen',type:'Restaurant',area:'Powai',contact:'Head chef'},
+    {id:'c4',name:'Coastal Caterers',type:'Catering',area:'Thane',contact:'Operations'}];
+  const orders=[];
+  const mk=(n,c,ls,status,h,pay)=>{
+    const t=now-h*H, idx=STEPS.indexOf(status), gap=Math.min(h/(idx+1),6)*H;
+    const log=[{t,s:'Placed',by:c}];
+    for(let i=1;i<=idx;i++)log.push({t:t+i*gap,s:STEPS[i],by:'dist'});
+    const lines=ls.map(([s,q])=>{const p=bs(s);return{pid:p.id,qty:q,price:p.price,gst:p.gst}});
+    orders.push({id:'SO-'+n,cust:c,lines,status,created:t,deliverBy:ymd(new Date(t+D)),notes:'',kind:'reg',log,pay});
+  };
+  mk(1040,'c3',[['KIT-305',6],['CLN-505',8]],'Delivered',130,{method:'upi',status:'paid',ref:'UTR 4021 7781 0093',t:now-129*H});
+  mk(1041,'c1',[['TBL-401',120],['CLN-501',10]],'Delivered',74,{method:'credit',status:'credit'});
+  mk(1042,'c2',[['DSP-201',40],['PKG-115',6]],'Dispatched',30,{method:'upi',status:'paid',ref:'UTR 4029 1150 6620',t:now-29.5*H});
+  mk(1043,'c3',[['KIT-305',8],['LIN-605',12]],'Packed',20,{method:'upi',status:'verifying',ref:'UTR 4030 8812 2047',t:now-19*H});
+  mk(1044,'c4',[['KIT-301',6],['PKG-101',20]],'Confirmed',9,{method:'credit',status:'credit'});
+  mk(1045,'c1',[['CLN-512',30],['DSP-210',10],['LIN-601',8]],'Placed',2,{method:'credit',status:'credit'});
+  mk(1046,'c2',[['PKG-102',4],['DSP-205',5]],'Placed',.6,{method:'upi',status:'pending'});
+  const bo=(n,c,s,q,h)=>({id:'BO-'+n,cust:c,pid:bs(s).id,qty:q,created:now-h*H,status:'waiting',orderId:null});
+  const backorders=[bo(201,'c3','PKG-110',20,50),bo(202,'c2','TBL-412',48,26),bo(203,'c4','PKG-110',30,10),bo(204,'c1','DSP-214',10,5)];
+  const moves=[
+    {t:now-40*H,pid:bs('TBL-401').id,qty:300,type:'Stock in',ref:'PO-5521'},
+    {t:now-33*H,pid:bs('CLN-512').id,qty:120,type:'Stock in',ref:'PO-5524'},
+    {t:now-12*H,pid:bs('KIT-310').id,qty:-1,type:'Count adjustment',ref:'Damaged in store'}];
+  return {v:1,settings:{name:'Metro HoReCa Supplies',upi:''},products,customers,orders,backorders,moves,seq:{o:1047,b:205},session:null,tab:{dist:'dash',cust:'shop'},cart:{},ui:{of:'open',q:'',iq:'',ic:'All',sq:'',sc:'All',pf:'open'}};
+}
+function load(){try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.v===1&&s.products)return s}catch(e){}return seed()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+let S=load();
+
+const P=id=>S.products.find(p=>p.id===id);
+const C=id=>S.customers.find(c=>c.id===id)||{name:'Unknown outlet'};
+const net=o=>o.lines.reduce((a,l)=>a+l.qty*l.price,0);
+const total=o=>o.lines.reduce((a,l)=>a+l.qty*l.price*(1+l.gst/100),0);
+const avail=p=>p.stock<=0?'out':p.stock<=p.reorder?'low':'in';
+const byName=b=>b==='dist'?S.settings.name:b==='system'?'System':C(b).name;
+const role=()=>S.session&&S.session.role;
+const me=()=>S.session&&S.session.cust;
+const waitFor=pid=>S.backorders.filter(b=>b.status==='waiting'&&b.pid===pid).sort((a,b)=>a.created-b.created);
+const isOpen=o=>!['Delivered','Cancelled'].includes(o.status);
+const payDue=o=>o.status!=='Cancelled'&&['pending','unpaid','verifying'].includes(o.pay.status);
+const st=(k,t)=>`<span class="st st-${esc(k)}">${esc(t??k)}</span>`;
+
+/* ---------- toast & modal ---------- */
+let tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3800)}
+let pending=null;
+function openM(html,after){$('#sheet').innerHTML=html;$('#ov').hidden=false;const f=$('#sheet').querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),select,textarea,button');f&&f.focus();after&&after()}
+function closeM(){$('#ov').hidden=true;$('#sheet').innerHTML='';pending=null}
+function ask(text,label,fn){pending=fn;openM(`<h2>${esc(text)}</h2><div class="row" style="margin-top:18px"><button class="b" data-a="yes">${esc(label)}</button><button class="b2" data-a="close">Keep it</button></div>`)}
+
+/* ---------- sign-in ---------- */
+function loginView(){
+  return `<div class="login">
+  <section class="lhero"><div class="in">
+    <div class="brand" style="margin-bottom:28px">${logo()}<div><b>${esc(S.settings.name)}</b><span>Order desk</span></div></div>
+    <h1>Every order, every crate, tracked in one place</h1>
+    <p>Outlets order and pay in a few taps. The distributor sees stock, orders, back-orders and payments live, and every step is time-stamped for both sides.</p>
+  </div></section>
+  <section class="lbody"><div class="in">
+    <div class="lcards">
+      <div class="lcard">
+        <h2>Distributor team</h2>
+        <ul><li>Inventory and stock-in</li><li>Confirm, pack and dispatch orders</li><li>Back-order queue, filled first-come first-served</li><li>UPI payments and outstanding dues</li></ul>
+        <button class="b" data-a="login" data-v="dist">Sign in as distributor</button>
+      </div>
+      <div class="lcard">
+        <h2>Hotel, restaurant or café</h2>
+        <ul><li>Live catalogue with stock levels</li><li>Order, or back-order what is out of stock</li><li>Pay by UPI or on credit</li><li>Track each order from placed to delivered</li></ul>
+        <label class="f" style="margin:0">Outlet<select id="lc">${S.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+        <button class="b" data-a="login" data-v="cust">Sign in as outlet</button>
+      </div>
+    </div>
+  </div></section>
+  <footer class="lfoot"><div class="in"><p class="lock">${lockIco()} Demo sign-in. The live version signs in with a one-time code to the registered mobile number, and each account sees only its own data.</p><p>Prototype with sample data.</p></div></footer>
+  </div>`;
+}
+const logo=()=>`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#c8371e"/><path d="M9 15l11-6 11 6v11l-11 6-11-6z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 15l11 6 11-6M20 21v11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+const lockIco=()=>`<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="8" rx="1.5" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>`;
+
+/* ---------- shell ---------- */
+function shell(){
+  const r=role(), cu=me();
+  const tabs=r==='dist'?[
+    ['dash','Overview',0],
+    ['orders','Orders',S.orders.filter(o=>o.status==='Placed').length],
+    ['backs','Back-orders',S.backorders.filter(b=>b.status==='waiting').length],
+    ['inv','Inventory',S.products.filter(p=>p.stock<=p.reorder).length],
+    ['pay','Payments',S.orders.filter(o=>o.pay.status==='verifying'&&o.status!=='Cancelled').length],
+    ['custs','Outlets',0]]:[
+    ['shop','Catalogue',0],
+    ['cart','Cart',Object.keys(S.cart[cu]||{}).length],
+    ['my','My orders',S.orders.filter(o=>o.cust===cu&&payDue(o)&&o.pay.status!=='verifying').length]];
+  const t=S.tab[r];
+  return `<header class="top"><div class="in">
+    <div class="brand">${logo()}<div><b>${esc(S.settings.name)}</b><span>${r==='dist'?'Distributor console':'Ordering portal'}</span></div></div>
+    <div class="who"><b>${esc(r==='dist'?'Distributor team':C(cu).name)}</b>${r==='dist'?'Admin':'Outlet account'}</div>
+    ${r==='dist'?'<button class="gh" data-a="settings">Settings</button>':''}
+    <button class="gh" data-a="logout">Switch account</button>
+  </div><nav class="tabs scroll" aria-label="Sections">${tabs.map(([k,l,n])=>`<button data-a="tab" data-v="${k}" ${k===t?'aria-current="page"':''}>${l}${n?`<span class="n">${n}</span>`:''}</button>`).join('')}</nav></header>
+  <main>${V[t]()}</main>`;
+}
+
+/* ---------- distributor views ---------- */
+const fig=(l,v,s,hot)=>`<div class="fig${hot?' hot':''}"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+function dash(){
+  const open=S.orders.filter(isOpen), placed=S.orders.filter(o=>o.status==='Placed');
+  const low=S.products.filter(p=>p.stock<=p.reorder).sort((a,b)=>a.stock/a.reorder-b.stock/b.reorder);
+  const wait=S.backorders.filter(b=>b.status==='waiting');
+  const m=new Date();m.setDate(1);m.setHours(0,0,0,0);
+  const mo=S.orders.filter(o=>o.status!=='Cancelled'&&o.created>=m.getTime());
+  const due=S.orders.filter(payDue).reduce((a,o)=>a+total(o),0);
+  const cnt=STEPS.map(s=>[s,S.orders.filter(o=>o.status===s).length]), mx=Math.max(1,...cnt.map(c=>c[1]));
+  const ev=[];
+  S.orders.forEach(o=>o.log.forEach(l=>ev.push({t:l.t,x:`${o.id} ${l.s.toLowerCase()} · ${byName(l.by===o.cust||l.by==='dist'||l.by==='system'?l.by:o.cust)}`})));
+  S.orders.forEach(o=>{if(o.pay.status==='paid'&&o.pay.t)ev.push({t:o.pay.t,x:`${o.id} paid by UPI · ${money(total(o))}`})});
+  S.backorders.forEach(b=>ev.push({t:b.created,x:`${b.id} back-order: ${b.qty} × ${P(b.pid).name} · ${C(b.cust).name}`}));
+  S.moves.filter(v=>v.type==='Stock in').forEach(v=>ev.push({t:v.t,x:`Stock in: ${v.qty} × ${P(v.pid).name}`}));
+  ev.sort((a,b)=>b.t-a.t);
+  return `<h1>${placed.length?pl(placed.length,'new order')+' to confirm':'All new orders confirmed'}, ${pl(low.length,'item')} running low</h1>
+  <p class="sub">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})} · sample data</p>
+  <div class="figs">
+    ${fig('Open orders',open.length,money(open.reduce((a,o)=>a+total(o),0))+' in progress')}
+    ${fig('Ordered this month',money(mo.reduce((a,o)=>a+total(o),0)),pl(mo.length,'order'))}
+    ${fig('Back-order units waiting',wait.reduce((a,b)=>a+b.qty,0),`${pl(wait.length,'request')} from ${pl(new Set(wait.map(b=>b.cust)).size,'outlet')}`,wait.length>0)}
+    ${fig('Payments due',money(due),'UPI pending or being checked',due>0)}
+  </div>
+  <div class="cols">
+    <div class="pn"><h2>Order pipeline</h2>${cnt.map(([s,n])=>`<button class="pipe" data-a="pipe" data-v="${s}"><span>${s}</span><i style="width:${n/mx*100}%"></i><b>${n}</b></button>`).join('')}</div>
+    <div class="pn"><h2>Restock first</h2>${low.length?`<table class="stack"><thead><tr><th>Product</th><th class="num">On hand</th><th class="num">Reorder at</th><th></th></tr></thead><tbody>${low.slice(0,6).map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.stock<=0?st('out','0'):p.stock}</td><td class="num">${p.reorder}</td><td class="num"><button class="b2 sm" data-a="recv" data-v="${p.id}">Receive</button></td></tr>`).join('')}</tbody></table>`:'<p class="mut">Every item is above its reorder level.</p>'}</div>
+  </div>
+  <div class="pn"><h2>Latest activity</h2><ul class="feed">${ev.slice(0,8).map(e=>`<li><span>${esc(e.x)}</span><time>${ago(e.t)}</time></li>`).join('')}</ul></div>`;
+}
+function orders(){
+  const f=S.ui.of, q=S.ui.q.trim().toLowerCase();
+  const match=o=>f==='open'?isOpen(o):f==='all'?true:o.status===f;
+  let L=S.orders.filter(match);
+  if(q)L=L.filter(o=>(o.id+' '+C(o.cust).name).toLowerCase().includes(q));
+  L.sort((a,b)=>b.created-a.created);
+  const ch=[['open','Open'],...STEPS.map(s=>[s,s]),['Cancelled','Cancelled'],['all','All']];
+  const n=k=>S.orders.filter(o=>k==='open'?isOpen(o):k==='all'?true:o.status===k).length;
+  return `<h1>Orders</h1><p class="sub">Move each order along and the outlet sees the change straight away.</p>
+  <div class="bar"><input type="search" id="q-o" placeholder="Search order number or outlet" value="${esc(S.ui.q)}" aria-label="Search orders"></div>
+  <div class="chips">${ch.map(([k,l])=>`<button data-a="of" data-v="${k}" aria-pressed="${k===f}">${l} · ${n(k)}</button>`).join('')}</div>
+  <div class="pn">${L.length?`<table class="stack"><thead><tr><th>Order</th><th>Outlet</th><th class="num">Value</th><th>Placed</th><th>Status</th><th>Payment</th><th></th></tr></thead><tbody>${L.map(o=>`<tr>
+    <td><button class="lk" data-a="order" data-v="${o.id}">${o.id}</button>${o.kind==='bo'?' <span class="tag">back-order fill</span>':''}</td>
+    <td>${esc(C(o.cust).name)}</td><td class="num">${money(total(o))}</td><td>${ago(o.created)}</td>
+    <td>${st(o.status)}</td><td>${st(o.pay.status,PAYL[o.pay.status])}</td>
+    <td class="num">${NEXT[o.status]?`<button class="b sm" data-a="adv" data-v="${o.id}">${NEXT[o.status]}</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><h2>No orders here</h2><p>Try another filter or clear the search.</p></div>'}</div>`;
+}
+function backs(){
+  const wait=S.backorders.filter(b=>b.status==='waiting');
+  const pids=[...new Set(wait.map(b=>b.pid))];
+  const hist=S.backorders.filter(b=>b.status!=='waiting').sort((a,b)=>b.created-a.created).slice(0,10);
+  return `<h1>${wait.reduce((a,b)=>a+b.qty,0)} units on back-order across ${pl(pids.length,'product')}</h1>
+  <p class="sub">When stock comes in, waiting requests are filled first-come first-served and turned into confirmed orders.</p>
+  ${pids.length?`<div class="cols">${pids.map(pid=>{const p=P(pid), q=waitFor(pid);return `<div class="pn">
+    <h2>${esc(p.name)}</h2><p class="mut" style="margin:-6px 0 12px">${esc(p.sku)} · ${p.stock} on hand · ${q.reduce((a,b)=>a+b.qty,0)} waiting</p>
+    <table><thead><tr><th>#</th><th>Outlet</th><th class="num">Qty</th><th>Asked</th></tr></thead><tbody>${q.map((b,i)=>`<tr><td>${i+1}</td><td>${esc(C(b.cust).name)}</td><td class="num">${b.qty}</td><td>${ago(b.created)}</td></tr>`).join('')}</tbody></table>
+    <div class="row" style="margin-top:14px;justify-content:space-between"><label class="f" style="margin:0">Expected restock date (shown to outlets)<input type="date" data-eta="${p.id}" value="${esc(p.eta||'')}"></label><button class="b" data-a="recv" data-v="${p.id}">Receive stock</button></div>
+  </div>`}).join('')}</div>`:'<div class="pn empty"><h2>No back-orders waiting</h2><p>Outlets can back-order any out-of-stock item from the catalogue.</p></div>'}
+  ${hist.length?`<div class="pn" style="margin-top:16px"><h2>Recently closed</h2><table class="stack"><thead><tr><th>Request</th><th>Outlet</th><th>Product</th><th class="num">Qty</th><th>Result</th></tr></thead><tbody>${hist.map(b=>`<tr><td>${b.id}</td><td>${esc(C(b.cust).name)}</td><td>${esc(P(b.pid).name)}</td><td class="num">${b.qty}</td><td>${b.status==='allocated'?`Filled in ${b.orderId}`:'Cancelled'}</td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+function inv(){
+  const cats=['All',...new Set(S.products.map(p=>p.cat))];
+  const q=S.ui.iq.trim().toLowerCase();
+  let L=S.products.filter(p=>(S.ui.ic==='All'||p.cat===S.ui.ic)&&(!q||(p.name+' '+p.sku).toLowerCase().includes(q)));
+  const val=S.products.reduce((a,p)=>a+Math.max(p.stock,0)*p.price,0);
+  const bq=pid=>waitFor(pid).reduce((a,b)=>a+b.qty,0);
+  return `<h1>${S.products.length} products, ${money(val)} in stock</h1><p class="sub">Stock drops the moment an order is placed, so what outlets see is always current.</p>
+  <div class="bar"><input type="search" id="iq" placeholder="Search name or SKU" value="${esc(S.ui.iq)}" aria-label="Search products">
+  <select id="ic" aria-label="Category">${cats.map(c=>`<option ${c===S.ui.ic?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  <button class="b2" data-a="recv">Receive stock</button><button class="b" data-a="edit">Add product</button></div>
+  <div class="pn">${L.length?`<table class="stack"><thead><tr><th>SKU</th><th>Product</th><th class="num">Price</th><th class="num">On hand</th><th class="num">Reorder at</th><th class="num">Back-ordered</th><th>Status</th><th></th></tr></thead><tbody>${L.map(p=>{const a=avail(p);return `<tr>
+    <td>${esc(p.sku)}</td><td><b>${esc(p.name)}</b><br><span class="mut">${esc(p.cat)} · per ${esc(p.unit)}</span></td><td class="num">${money(p.price)}</td>
+    <td class="num">${p.stock}</td><td class="num">${p.reorder}</td><td class="num">${bq(p.id)||''}</td>
+    <td>${st(a,{in:'In stock',low:'Low',out:'Out of stock'}[a])}</td>
+    <td class="num"><div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="b2 sm" data-a="recv" data-v="${p.id}">Receive</button><button class="b2 sm" data-a="edit" data-v="${p.id}">Edit</button></div></td></tr>`}).join('')}</tbody></table>`:'<div class="empty"><h2>No products match</h2></div>'}</div>
+  <div class="pn" style="margin-top:16px"><h2>Stock movements</h2><table class="stack"><thead><tr><th>When</th><th>Product</th><th class="num">Change</th><th>Type</th><th>Reference</th></tr></thead><tbody>${S.moves.slice(0,12).map(v=>`<tr><td>${ft(v.t)}</td><td>${esc(P(v.pid).name)}</td><td class="num">${v.qty>0?'+':''}${v.qty}</td><td>${esc(v.type)}</td><td>${esc(v.ref)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function pay(){
+  const f=S.ui.pf;
+  let L=S.orders.filter(o=>o.status!=='Cancelled');
+  const m=new Date();m.setDate(1);m.setHours(0,0,0,0);
+  const got=L.filter(o=>o.pay.status==='paid'&&(o.pay.t||0)>=m.getTime()).reduce((a,o)=>a+total(o),0);
+  const cred=L.filter(o=>o.pay.status==='credit').reduce((a,o)=>a+total(o),0);
+  const chk=L.filter(o=>o.pay.status==='verifying');
+  if(f==='open')L=L.filter(o=>o.pay.status!=='paid');else if(f!=='all')L=L.filter(o=>o.pay.status===f);
+  L.sort((a,b)=>b.created-a.created);
+  return `<h1>${money(got)} collected this month</h1><p class="sub">${chk.length?`${pl(chk.length,'UPI payment')} to check against your bank statement.`:'No UPI payments waiting to be checked.'}</p>
+  <div class="figs">${fig('Collected this month',money(got),'UPI, confirmed')}${fig('To check',money(chk.reduce((a,o)=>a+total(o),0)),pl(chk.length,'payment'),chk.length>0)}${fig('On credit',money(cred),'invoice later')}${fig('UPI ID for payments',S.settings.upi?esc(S.settings.upi):'Not set',S.settings.upi?'outlets pay to this ID':'add it in Settings')}</div>
+  <div class="chips">${[['open','Not yet paid'],['verifying','To check'],['credit','On credit'],['paid','Paid'],['all','All']].map(([k,l])=>`<button data-a="pf" data-v="${k}" aria-pressed="${k===f}">${l}</button>`).join('')}</div>
+  <div class="pn">${L.length?`<table class="stack"><thead><tr><th>Order</th><th>Outlet</th><th class="num">Amount</th><th>Method</th><th>Status</th><th>Reference</th><th></th></tr></thead><tbody>${L.map(o=>`<tr>
+    <td><button class="lk" data-a="order" data-v="${o.id}">${o.id}</button></td><td>${esc(C(o.cust).name)}</td><td class="num">${money(total(o))}</td>
+    <td>${o.pay.method==='upi'?'UPI':'Credit'}</td><td>${st(o.pay.status,PAYL[o.pay.status])}</td><td>${esc(o.pay.ref||'')}</td>
+    <td class="num">${o.pay.status==='verifying'?`<div class="row" style="justify-content:flex-end;flex-wrap:nowrap"><button class="b sm" data-a="pv" data-v="${o.id}">Confirm</button><button class="b2 sm" data-a="pr" data-v="${o.id}">Not received</button></div>`:o.pay.status!=='paid'?`<button class="b2 sm" data-a="pm" data-v="${o.id}">Mark paid</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty"><h2>Nothing in this list</h2></div>'}</div>`;
+}
+function custs(){
+  const m=new Date();m.setDate(1);m.setHours(0,0,0,0);
+  return `<h1>${S.customers.length} outlets</h1><p class="sub">Each outlet signs in to its own account and sees only its own orders.</p>
+  <div class="pn"><table class="stack"><thead><tr><th>Outlet</th><th>Type</th><th>Area</th><th class="num">Orders</th><th class="num">This month</th><th class="num">Payment due</th><th class="num">Back-orders</th><th>Last order</th></tr></thead><tbody>${S.customers.map(c=>{const os=S.orders.filter(o=>o.cust===c.id&&o.status!=='Cancelled');const last=os.reduce((a,o)=>Math.max(a,o.created),0);return `<tr>
+    <td><b>${esc(c.name)}</b><br><span class="mut">${esc(c.contact)}</span></td><td>${esc(c.type)}</td><td>${esc(c.area)}</td><td class="num">${os.length}</td>
+    <td class="num">${money(os.filter(o=>o.created>=m.getTime()).reduce((a,o)=>a+total(o),0))}</td>
+    <td class="num">${money(os.filter(o=>payDue(o)||o.pay.status==='credit').reduce((a,o)=>a+total(o),0))}</td>
+    <td class="num">${S.backorders.filter(b=>b.cust===c.id&&b.status==='waiting').length}</td><td>${last?ago(last):'—'}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+
+/* ---------- outlet views ---------- */
+function cartOf(){return S.cart[me()]||(S.cart[me()]={})}
+function shop(){
+  const cats=['All',...new Set(S.products.map(p=>p.cat))], cart=cartOf();
+  const q=S.ui.sq.trim().toLowerCase();
+  const L=S.products.filter(p=>(S.ui.sc==='All'||p.cat===S.ui.sc)&&(!q||(p.name+' '+p.sku).toLowerCase().includes(q)));
+  const items=Object.entries(cart), sum=items.reduce((a,[pid,n])=>{const p=P(pid);return a+n*p.price*(1+p.gst/100)},0);
+  return `<h1>Order supplies</h1><p class="sub">Stock shown is live. Out of stock? Back-order it and it ships as soon as it arrives.</p>
+  <div class="bar"><input type="search" id="sq" placeholder="Search foil, gloves, plates…" value="${esc(S.ui.sq)}" aria-label="Search catalogue"></div>
+  <div class="chips">${cats.map(c=>`<button data-a="sc" data-v="${esc(c)}" aria-pressed="${c===S.ui.sc}">${esc(c)}</button>`).join('')}</div>
+  ${L.length?`<div class="grid">${L.map(p=>{const a=avail(p);return `<article class="card">
+    <div class="ct"><span>${esc(p.cat)}</span>${st(a,a==='out'?'Out of stock':a==='low'?`Only ${p.stock} left`:`${p.stock} in stock`)}</div>
+    <h3>${esc(p.name)}</h3><p class="mut" style="font-size:14px">${esc(p.sku)} · per ${esc(p.unit)}</p>
+    <p class="pr">${money(p.price)} <span>+ ${p.gst}% GST</span></p>
+    ${a==='out'?`<p class="split">${p.eta?'Expected back '+fd(p.eta):'Restock date to be confirmed'}</p>`:''}
+    <div class="add"><div class="step"><button data-a="dec" data-v="${p.id}" aria-label="Fewer">−</button><input id="q-${p.id}" type="number" min="1" value="1" inputmode="numeric" aria-label="Quantity of ${esc(p.name)}"><button data-a="inc" data-v="${p.id}" aria-label="More">+</button></div>
+    <button class="${a==='out'?'b2':'b'}" data-a="add" data-v="${p.id}">${a==='out'?'Back-order':'Add'}</button></div>
+    ${cart[p.id]?`<p class="inc">In cart: ${cart[p.id]}</p>`:''}
+  </article>`}).join('')}</div>`:'<div class="pn empty"><h2>Nothing matches</h2><p>Try a shorter search or another category.</p></div>'}
+  ${items.length?`<div class="cartbar"><div class="in"><span><b>${pl(items.length,'item')}</b> · ${money(sum)} incl. GST</span><button class="b" data-a="tab" data-v="cart">Review order</button></div></div>`:''}`;
+}
+function cart(){
+  const cart=cartOf(), items=Object.entries(cart);
+  if(!items.length)return `<div class="pn empty"><h2>Your cart is empty</h2><p>Add items from the catalogue, or order again from a past order.</p><button class="b" data-a="tab" data-v="shop">Open catalogue</button></div>`;
+  let sub=0,gst=0,bo=0;
+  const rows=items.map(([pid,n])=>{const p=P(pid),now=Math.min(n,Math.max(p.stock,0)),later=n-now;sub+=now*p.price;gst+=now*p.price*p.gst/100;bo+=later;return `<tr>
+    <td><b>${esc(p.name)}</b><br><span class="mut">${money(p.price)} / ${esc(p.unit)} + ${p.gst}% GST</span>${later?`<br><span class="split">${now?`${now} ship now, ${later} back-ordered`:`All ${later} back-ordered`}${p.eta?' · expected '+fd(p.eta):''}</span>`:''}</td>
+    <td><div class="step"><button data-a="cdec" data-v="${pid}" aria-label="Fewer">−</button><input data-cq="${pid}" type="number" min="0" value="${n}" inputmode="numeric" aria-label="Quantity"><button data-a="cinc" data-v="${pid}" aria-label="More">+</button></div></td>
+    <td class="num">${money(now*p.price)}</td><td class="num"><button class="b2 sm" data-a="rm" data-v="${pid}">Remove</button></td></tr>`}).join('');
+  const tm=new Date(Date.now()+D);
+  return `<h1>Review your order</h1><p class="sub">${esc(C(me()).name)}</p>
+  <div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+  <div class="pn"><table class="stack"><thead><tr><th>Item</th><th>Qty</th><th class="num">Now</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+    ${bo?`<p class="note" style="margin-top:14px">${pl(bo,'unit')} will be placed as back-orders. You can see your place in the queue under My orders, and you pay for them only when they ship.</p>`:''}</div>
+  <form class="pn" id="f-place">
+    <div class="sum"><div><span>Items shipping now</span><span>${money(sub)}</span></div><div><span>GST</span><span>${money(gst)}</span></div><div class="tot"><span>Total</span><span>${money(sub+gst)}</span></div></div>
+    <div style="margin-top:18px"><label class="f">Deliver by<input type="date" id="pl-d" required min="${ymd(new Date())}" value="${ymd(tm)}"></label>
+    <label class="f">Note for the distributor<textarea id="pl-n" rows="2" placeholder="Gate 2, after 11 am"></textarea></label>
+    ${sub>0?`<p style="font-weight:600;margin:0 0 8px">Payment</p><div class="opt">
+      <label><input type="radio" name="pm" value="upi" checked><span><b>Pay now by UPI</b><small>Any UPI app. Scan or tap to pay.</small></span></label>
+      <label><input type="radio" name="pm" value="credit"><span><b>On credit</b><small>Added to your account, settle on invoice.</small></span></label></div>`:''}
+    <button class="b" style="width:100%">${sub>0?'Place order':'Place back-order'}</button></div>
+  </form></div>`;
+}
+function my(){
+  const L=S.orders.filter(o=>o.cust===me()).sort((a,b)=>b.created-a.created);
+  const B=S.backorders.filter(b=>b.cust===me()).sort((a,b)=>b.created-a.created);
+  const W=B.filter(b=>b.status==='waiting');
+  return `<h1>My orders</h1><p class="sub">Every step is time-stamped, so you always know where your order is.</p>
+  ${W.length?`<div class="pn" style="margin-bottom:16px"><h2>Waiting for stock</h2><table class="stack"><thead><tr><th>Item</th><th class="num">Qty</th><th>Asked</th><th>Queue</th><th>Expected</th><th></th></tr></thead><tbody>${W.map(b=>{const q=waitFor(b.pid),i=q.findIndex(x=>x.id===b.id),ahead=q.slice(0,i).reduce((a,x)=>a+x.qty,0),p=P(b.pid);return `<tr>
+    <td><b>${esc(p.name)}</b><br><span class="mut">${b.id}</span></td><td class="num">${b.qty}</td><td>${ago(b.created)}</td><td>${i===0?'Next in line':`#${i+1}, ${ahead} units ahead`}</td><td>${p.eta?fd(p.eta):'To be confirmed'}</td>
+    <td class="num"><button class="b2 sm" data-a="bocancel" data-v="${b.id}">Cancel</button></td></tr>`}).join('')}</tbody></table></div>`:''}
+  ${L.length?L.map(o=>{const i=STEPS.indexOf(o.status);return `<article class="pn oc">
+    <div class="oh"><div><b style="font-size:18px">${o.id}</b> ${o.kind==='bo'?'<span class="tag">from your back-order</span>':''}<div class="mut" style="font-size:14px">Placed ${ft(o.created)} · deliver by ${fd(o.deliverBy)}</div></div>
+    <div style="text-align:right"><div class="amt">${money(total(o))}</div>${st(o.pay.status,PAYL[o.pay.status])}</div></div>
+    ${o.status==='Cancelled'?`<p>${st('Cancelled')} ${ft(o.log[o.log.length-1].t)}</p>`:`<div class="trk" aria-label="Status: ${o.status}">${STEPS.map((s,j)=>`<div class="${j<i?'d':j===i?'c':''}">${s}</div>`).join('')}</div>`}
+    <p style="margin:0">${o.lines.map(l=>`${l.qty} × ${esc(P(l.pid).name)}`).join(' · ')}</p>
+    <details><summary>Order history</summary><ol class="tl">${o.log.map(l=>`<li>${esc(l.s)}${l.note?' · '+esc(l.note):''} <span class="mut">by ${esc(byName(l.by))}</span><time>${ft(l.t)}</time></li>`).join('')}</ol></details>
+    <div class="row">${o.status!=='Cancelled'&&['pending','unpaid'].includes(o.pay.status)?`<button class="b" data-a="paynow" data-v="${o.id}">Pay ${money(total(o))} by UPI</button>`:''}<button class="b2" data-a="reorder" data-v="${o.id}">Order again</button>${o.status==='Placed'?`<button class="b2" data-a="ccancel" data-v="${o.id}">Cancel order</button>`:''}</div>
+  </article>`}).join(''):'<div class="pn empty"><h2>No orders yet</h2><button class="b" data-a="tab" data-v="shop">Open catalogue</button></div>'}`;
+}
+const V={dash,orders,backs,inv,pay,custs,shop,cart,my};
+
+/* ---------- modals ---------- */
+function orderM(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  const d=role()==='dist';
+  openM(`<h2>${o.id} · ${esc(C(o.cust).name)}</h2>
+  <p class="row" style="margin:0 0 14px">${st(o.status)} ${st(o.pay.status,PAYL[o.pay.status])} <span class="mut">Placed ${ft(o.created)} · deliver by ${fd(o.deliverBy)}</span></p>
+  <div class="scroll"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">GST</th><th class="num">Amount</th></tr></thead><tbody>${o.lines.map(l=>`<tr><td>${esc(P(l.pid).name)}</td><td class="num">${l.qty}</td><td class="num">${money(l.price)}</td><td class="num">${l.gst}%</td><td class="num">${money(l.qty*l.price*(1+l.gst/100))}</td></tr>`).join('')}</tbody></table></div>
+  <div class="sum" style="margin:12px 0"><div><span>Before GST</span><span>${money(net(o))}</span></div><div class="tot"><span>Total</span><span>${money(total(o))}</span></div></div>
+  ${o.notes?`<p class="note"><b>Note:</b> ${esc(o.notes)}</p>`:''}
+  ${o.pay.ref?`<p class="note"><b>Payment reference:</b> ${esc(o.pay.ref)}</p>`:''}
+  <h3>History</h3><ol class="tl">${o.log.map(l=>`<li>${esc(l.s)}${l.note?' · '+esc(l.note):''} <span class="mut">by ${esc(byName(l.by))}</span><time>${ft(l.t)}</time></li>`).join('')}</ol>
+  <div class="row" style="margin-top:16px">${d&&NEXT[o.status]?`<button class="b" data-a="adv" data-v="${o.id}">${NEXT[o.status]}</button>`:''}${d&&['Placed','Confirmed','Packed'].includes(o.status)?`<button class="b2" data-a="dcancel" data-v="${o.id}">Cancel order</button>`:''}<button class="b2" data-a="close">Close</button></div>`);
+}
+function recvM(pid){
+  const p0=pid?P(pid):S.products.find(p=>p.stock<=p.reorder)||S.products[0];
+  const sug=p=>Math.max(1,waitFor(p.id).reduce((a,b)=>a+b.qty,0)+p.reorder*2-Math.max(p.stock,0));
+  openM(`<form id="f-recv"><h2>Receive stock</h2>
+  <label class="f">Product<select id="r-p">${S.products.map(p=>`<option value="${p.id}" ${p.id===p0.id?'selected':''}>${esc(p.name)} (${p.stock} on hand)</option>`).join('')}</select></label>
+  <div class="two"><label class="f">Quantity received<input id="r-q" type="number" min="1" required inputmode="numeric" value="${sug(p0)}"></label>
+  <label class="f">Reference<input id="r-r" placeholder="PO or supplier invoice no."></label></div>
+  <label class="chk"><input type="checkbox" id="r-a" checked><span>Fill waiting back-orders first <span id="r-w" class="mut"></span></span></label>
+  <div class="row"><button class="b">Add to stock</button><button type="button" class="b2" data-a="close">Cancel</button></div></form>`,recvW);
+}
+function recvW(){const s=$('#r-p');if(!s)return;const q=waitFor(s.value);$('#r-w').textContent=q.length?`(${pl(q.length,'request')}, ${q.reduce((a,b)=>a+b.qty,0)} units waiting)`:'(none waiting)'}
+function editM(pid){
+  const p=pid?P(pid):{id:'',sku:'',name:'',cat:'',unit:'piece',price:'',gst:18,stock:0,reorder:10};
+  const cats=[...new Set(S.products.map(x=>x.cat))];
+  openM(`<form id="f-prod"><h2>${pid?'Edit product':'Add product'}</h2><input type="hidden" id="e-id" value="${p.id}">
+  <label class="f">Product name<input id="e-n" required value="${esc(p.name)}"></label>
+  <div class="two"><label class="f">SKU<input id="e-s" required value="${esc(p.sku)}"></label>
+  <label class="f">Category<input id="e-c" list="e-cl" required value="${esc(p.cat)}"><datalist id="e-cl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></label>
+  <label class="f">Sold per<input id="e-u" required value="${esc(p.unit)}" placeholder="piece, box, pack"></label>
+  <label class="f">Price (₹, before GST)<input id="e-p" type="number" min="0" step="0.01" required value="${p.price}"></label>
+  <label class="f">GST<select id="e-g">${[0,5,12,18,28].map(g=>`<option value="${g}" ${g==p.gst?'selected':''}>${g}%</option>`).join('')}</select></label>
+  <label class="f">Reorder at<input id="e-r" type="number" min="0" required value="${p.reorder}"></label>
+  <label class="f">On hand${pid?' (stock count)':''}<input id="e-q" type="number" required value="${p.stock}"></label></div>
+  ${pid?'<label class="f">Reason if on-hand changes<input id="e-why" placeholder="Stock count, damage, return"></label>':''}
+  <div class="row"><button class="b">Save</button><button type="button" class="b2" data-a="close">Cancel</button></div></form>`);
+}
+function setM(){
+  openM(`<form id="f-set"><h2>Settings</h2>
+  <label class="f">Business name<input id="s-n" required value="${esc(S.settings.name)}"></label>
+  <label class="f">UPI ID for collecting payments<input id="s-u" value="${esc(S.settings.upi)}" placeholder="yourbusiness@bank" autocomplete="off"></label>
+  <p class="note">With a UPI ID set, outlets see a real QR code for each order's amount and enter the transaction reference; you confirm it under Payments. Leave it empty to show a demo payment screen. The live version connects to a payment gateway that confirms payments automatically.</p>
+  <div class="row"><button class="b">Save</button><button type="button" class="b2" data-a="reset">Reset demo data</button><button type="button" class="b2" data-a="close">Cancel</button></div></form>`);
+}
+function payM(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  const amt=total(o).toFixed(2), upi=S.settings.upi.trim();
+  const link=upi?`upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(S.settings.name)}&am=${amt}&cu=INR&tn=${encodeURIComponent(o.id)}`:'';
+  openM(upi?`<form id="f-pay"><input type="hidden" id="pay-id" value="${o.id}"><h2>Pay ${money(total(o))} for ${o.id}</h2>
+    <div class="payb"><div class="qr" id="qr"></div><div><p style="margin:0 0 6px">Scan with any UPI app, or on this phone tap:</p><p><a class="b2" href="${esc(link)}">Open UPI app</a></p><p class="mut" style="font-size:14px;margin:0">Paying to ${esc(upi)} · ${esc(S.settings.name)}</p></div></div>
+    <label class="f">UPI transaction reference (UTR)<input id="pay-ref" required inputmode="numeric" placeholder="12-digit number from your UPI app"></label>
+    <div class="row"><button class="b">I have paid</button><button type="button" class="b2" data-a="close">Pay later</button></div></form>`
+  :`<h2>Pay ${money(total(o))} for ${o.id}</h2>
+    <div class="payb"><div class="qr">${demoQR(o.id)}</div><div><p style="margin:0 0 6px"><b>Demo payment screen</b></p><p class="mut" style="margin:0;font-size:15px">This code is not scannable. In the live version a payment gateway shows a real UPI QR or opens the outlet's UPI app, and the order is marked paid automatically.</p></div></div>
+    <div class="row"><button class="b" data-a="simpay" data-v="${o.id}">Simulate successful payment</button><button class="b2" data-a="close">Pay later</button></div>`,
+  ()=>{if(upi&&window.QRCode){try{new QRCode($('#qr'),{text:link,width:148,height:148,correctLevel:QRCode.CorrectLevel.M})}catch(e){$('#qr').textContent='QR unavailable, use the button.'}}else if(upi)$('#qr').textContent='QR unavailable, use the button.'});
+}
+function demoQR(seedStr){
+  let h=0;for(const c of seedStr)h=(h*31+c.charCodeAt(0))>>>0;
+  const rnd=()=>(h=(h*1103515245+12345)>>>0)/4294967296;
+  let r='';const n=25;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&rnd()<.48)r+=`M${x} ${y}h1v1h-1z`}
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="none" stroke="#111" stroke-width="1" transform="translate(.5 .5)"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;
+  return `<svg viewBox="0 0 25 25" aria-label="Demo code, not scannable"><path d="${r}" fill="#111"/>${fin(0,0)}${fin(18,0)}${fin(0,18)}</svg>`;
+}
+
+/* ---------- state changes ---------- */
+const log=(o,s,by,note)=>o.log.push({t:Date.now(),s,by,note:note||''});
+function advance(id){const o=S.orders.find(x=>x.id===id);const i=STEPS.indexOf(o.status);if(i<0||i>=4)return;o.status=STEPS[i+1];log(o,o.status,'dist');toast(`${o.id} is now ${o.status.toLowerCase()}. ${C(o.cust).name} can see it.`)}
+function cancelOrder(id,by){
+  const o=S.orders.find(x=>x.id===id);if(!o||!['Placed','Confirmed','Packed'].includes(o.status))return;
+  o.lines.forEach(l=>{const p=P(l.pid);p.stock+=l.qty;S.moves.unshift({t:Date.now(),pid:l.pid,qty:l.qty,type:'Returned to stock',ref:o.id+' cancelled'})});
+  o.status='Cancelled';log(o,'Cancelled',by);toast(`${o.id} cancelled and stock returned.`);
+}
+function receive(pid,qty,ref,alloc){
+  const p=P(pid),now=Date.now();p.stock+=qty;
+  S.moves.unshift({t:now,pid,qty,type:'Stock in',ref:ref||'—'});
+  const made=[];
+  if(alloc){
+    const byC={};
+    for(const b of waitFor(pid)){if(b.qty>p.stock)break;p.stock-=b.qty;b.status='allocated';(byC[b.cust]??=[]).push(b)}
+    for(const [c,bs] of Object.entries(byC)){
+      const id='SO-'+S.seq.o++, q=bs.reduce((a,b)=>a+b.qty,0);
+      const o={id,cust:c,lines:[{pid,qty:q,price:p.price,gst:p.gst}],status:'Confirmed',created:now,deliverBy:ymd(new Date(now+D)),notes:'',kind:'bo',
+        log:[{t:now,s:'Placed',by:'system',note:'from back-order '+bs.map(b=>b.id).join(', ')},{t:now,s:'Confirmed',by:'dist',note:''}],pay:{method:'upi',status:'pending'}};
+      S.orders.push(o);bs.forEach(b=>b.orderId=id);made.push(id);
+      S.moves.unshift({t:now,pid,qty:-q,type:'Back-order filled',ref:id});
+    }
+  }
+  if(!waitFor(pid).length)p.eta=null;
+  toast(`${qty} × ${p.name} added.`+(made.length?` ${pl(made.length,'back-order')} filled: ${made.join(', ')}.`:''));
+}
+function placeOrder(){
+  const cu=me(),cart=cartOf(),now=Date.now();
+  const lines=[],bos=[];
+  for(const [pid,n] of Object.entries(cart)){const p=P(pid),ship=Math.min(n,Math.max(p.stock,0)),later=n-ship;
+    if(ship){p.stock-=ship;lines.push({pid,qty:ship,price:p.price,gst:p.gst})}
+    if(later)bos.push({id:'BO-'+S.seq.b++,cust:cu,pid,qty:later,created:now,status:'waiting',orderId:null})}
+  S.backorders.push(...bos);
+  let o=null;
+  if(lines.length){
+    const pm=($('input[name=pm]:checked')||{}).value||'credit';
+    o={id:'SO-'+S.seq.o++,cust:cu,lines,status:'Placed',created:now,deliverBy:$('#pl-d').value,notes:$('#pl-n').value.trim(),kind:'reg',
+      log:[{t:now,s:'Placed',by:cu,note:bos.length?pl(bos.length,'item')+' back-ordered':''}],pay:pm==='upi'?{method:'upi',status:'pending'}:{method:'credit',status:'credit'}};
+    S.orders.push(o);
+    o.lines.forEach(l=>S.moves.unshift({t:now,pid:l.pid,qty:-l.qty,type:'Sale',ref:o.id}));
+  }
+  S.cart[cu]={};S.tab.cust='my';render();
+  toast(o?`${o.id} placed.`+(bos.length?` ${pl(bos.length,'back-order')} added to the queue.`:''):`${pl(bos.length,'back-order')} added to the queue.`);
+  if(o&&o.pay.method==='upi')payM(o.id);
+}
+
+/* ---------- events ---------- */
+const A={
+  login:(v)=>{S.session=v==='dist'?{role:'dist'}:{role:'cust',cust:$('#lc').value};render();scrollTo(0,0)},
+  logout:()=>{S.session=null;render();scrollTo(0,0)},
+  tab:(v)=>{S.tab[role()]=v;render();scrollTo(0,0)},
+  pipe:(v)=>{S.ui.of=v;S.tab.dist='orders';render()},
+  of:(v)=>{S.ui.of=v;render()},
+  pf:(v)=>{S.ui.pf=v;render()},
+  sc:(v)=>{S.ui.sc=v;render()},
+  order:(v)=>orderM(v),
+  adv:(v)=>{advance(v);render();if(!$('#ov').hidden)orderM(v)},
+  dcancel:(v)=>ask(`Cancel ${v}? Its items go back into stock.`,'Cancel order',()=>{cancelOrder(v,'dist');closeM();render()}),
+  ccancel:(v)=>ask(`Cancel ${v}?`,'Cancel order',()=>{cancelOrder(v,me());closeM();render()}),
+  bocancel:(v)=>ask(`Cancel back-order ${v}? You will lose your place in the queue.`,'Cancel back-order',()=>{const b=S.backorders.find(x=>x.id===v);b.status='cancelled';closeM();render();toast(v+' cancelled.')}),
+  recv:(v)=>recvM(v),
+  edit:(v)=>editM(v),
+  settings:()=>setM(),
+  reset:()=>ask('Reset all demo data? Orders, stock and settings go back to the sample.','Reset',()=>{S=seed();save();closeM();render();toast('Demo data reset.')}),
+  close:()=>closeM(),
+  yes:()=>{const f=pending;pending=null;f&&f()},
+  inc:(v)=>{const i=$('#q-'+v);i.value=(+i.value||0)+1},
+  dec:(v)=>{const i=$('#q-'+v);i.value=Math.max(1,(+i.value||1)-1)},
+  add:(v)=>{const n=Math.max(1,Math.floor(+$('#q-'+v).value||1)),c=cartOf(),p=P(v);c[v]=(c[v]||0)+n;render();const short=c[v]-Math.max(p.stock,0);toast(short>0?`Added. ${short} will be back-ordered${p.eta?', expected '+fd(p.eta):''}.`:`Added ${n} × ${p.name}.`)},
+  cinc:(v)=>{cartOf()[v]++;render()},
+  cdec:(v)=>{const c=cartOf();c[v]--;if(c[v]<=0)delete c[v];render()},
+  rm:(v)=>{delete cartOf()[v];render()},
+  reorder:(v)=>{const o=S.orders.find(x=>x.id===v),c=cartOf();o.lines.forEach(l=>c[l.pid]=(c[l.pid]||0)+l.qty);S.tab.cust='cart';render();scrollTo(0,0);toast('Items added to cart at today\'s prices.')},
+  paynow:(v)=>payM(v),
+  simpay:(v)=>{const o=S.orders.find(x=>x.id===v);o.pay={method:'upi',status:'paid',ref:'DEMO-'+Math.floor(1e5+Math.random()*9e5),t:Date.now()};log(o,'Payment received',o.cust,money(total(o))+' by UPI');closeM();render();toast(`Payment received for ${o.id}.`)},
+  pv:(v)=>{const o=S.orders.find(x=>x.id===v);o.pay.status='paid';o.pay.t=Date.now();log(o,'Payment confirmed','dist',o.pay.ref);render();toast(`Payment for ${o.id} confirmed.`)},
+  pr:(v)=>ask(`Mark the payment for ${v} as not received? The outlet will be asked to pay again.`,'Not received',()=>{const o=S.orders.find(x=>x.id===v);log(o,'Payment not found','dist',o.pay.ref);o.pay={method:'upi',status:'pending'};closeM();render()}),
+  pm:(v)=>ask(`Mark ${v} as paid?`,'Mark paid',()=>{const o=S.orders.find(x=>x.id===v);o.pay.status='paid';o.pay.t=Date.now();o.pay.ref=o.pay.ref||'Recorded by distributor';log(o,'Payment recorded','dist');closeM();render()})
+};
+document.addEventListener('click',e=>{
+  if(e.target.id==='ov'){closeM();return}
+  const t=e.target.closest('[data-a]');if(!t)return;
+  const f=A[t.dataset.a];if(f){e.preventDefault();f(t.dataset.v,t)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').hidden)closeM()});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='q-o'){S.ui.q=e.target.value;render()}
+  else if(id==='iq'){S.ui.iq=e.target.value;render()}
+  else if(id==='sq'){S.ui.sq=e.target.value;render()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='ic'){S.ui.ic=t.value;render()}
+  else if(t.id==='r-p'){recvW()}
+  else if(t.dataset.eta){P(t.dataset.eta).eta=t.value||null;save();toast('Restock date shared with waiting outlets.')}
+  else if(t.dataset.cq){const n=Math.floor(+t.value||0),c=cartOf();if(n>0)c[t.dataset.cq]=n;else delete c[t.dataset.cq];render()}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target.id;
+  if(f==='f-recv'){const q=Math.floor(+$('#r-q').value);if(q<1)return;receive($('#r-p').value,q,$('#r-r').value.trim(),$('#r-a').checked);closeM();render()}
+  else if(f==='f-prod'){
+    const id=$('#e-id').value, sku=$('#e-s').value.trim();
+    if(S.products.some(p=>p.sku.toLowerCase()===sku.toLowerCase()&&p.id!==id)){toast('That SKU is already used.');return}
+    const d={sku,name:$('#e-n').value.trim(),cat:$('#e-c').value.trim(),unit:$('#e-u').value.trim(),price:+$('#e-p').value,gst:+$('#e-g').value,reorder:Math.floor(+$('#e-r').value)};
+    const q=Math.floor(+$('#e-q').value);
+    if(id){const p=P(id);Object.assign(p,d);if(q!==p.stock){S.moves.unshift({t:Date.now(),pid:id,qty:q-p.stock,type:'Count adjustment',ref:$('#e-why').value.trim()||'Stock count'});p.stock=q}toast('Product saved.')}
+    else{const nid='p'+(Date.now().toString(36));S.products.push({id:nid,...d,stock:q,eta:null});if(q)S.moves.unshift({t:Date.now(),pid:nid,qty:q,type:'Opening stock',ref:'New product'});toast('Product added.')}
+    closeM();render();
+  }
+  else if(f==='f-set'){S.settings.name=$('#s-n').value.trim()||S.settings.name;S.settings.upi=$('#s-u').value.trim();closeM();render();toast('Settings saved.')}
+  else if(f==='f-place'){placeOrder()}
+  else if(f==='f-pay'){const o=S.orders.find(x=>x.id===$('#pay-id').value),ref=$('#pay-ref').value.trim();o.pay={method:'upi',status:'verifying',ref:'UTR '+ref,t:Date.now()};log(o,'Payment sent',o.cust,'UTR '+ref);closeM();render();toast('Thanks. The distributor will confirm your payment.')}
+});
+
+function render(){
+  const ae=document.activeElement, fid=ae&&ae.id, sel=ae&&ae.selectionStart;
+  $('#app').innerHTML=S.session?shell():loginView();
+  if(fid){const el=document.getElementById(fid);if(el&&el!==ae&&el.closest('#app')){el.focus();try{el.setSelectionRange(sel,sel)}catch(e){}}}
+  save();
+}
+render();
+}
+</script>
+</body>
+</html>
